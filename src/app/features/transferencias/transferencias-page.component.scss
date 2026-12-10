@@ -1,0 +1,264 @@
+$color-fondo: #f8fafc;
+$color-superficie: #ffffff;
+$color-texto: #0f172a;
+$color-texto-secundario: #334155;
+$color-borde: #cbd5e1;
+$color-primario: #1d4ed8;
+$color-primario-hover: #1e40af;
+$color-error-bg: #fef2f2;
+$color-error-texto: #991b1b;
+$color-exito-bg: #f0fdf4;
+$color-exito-borde: #16a34a;
+$color-exito-texto: #166534;
+$color-badge-activa-bg: #dcfce7;
+$color-badge-bloqueada-bg: #fee2e2;
+$color-boton-secundario: #e2e8f0;
+$color-boton-secundario-hover: #cbd5e1;
+$color-texto-sobre-primario: #ffffff;
+$color-foco: #0f172a;
+// Si cambias un color, actualiza los pares en paleta-contraste.spec.ts (verificación WCAG 1.4.3 y 1.4.11).
+
+@mixin foco-accesible {
+  &:focus-visible {
+    outline: 3px solid $color-foco;
+    outline-offset: 2px;
+  }
+}
+
+.transferencias-page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  color: $color-texto;
+  background-color: $color-fondo;
+  font-family: system-ui, -apple-system, sans-serif;
+
+  h1, h2, h3, p, ul, dl {
+    margin: 0;
+  }
+}
+
+.encabezado {
+  margin-bottom: 1.5rem;
+
+  h1 {
+    font-size: 1.75rem;
+    line-height: 1.25;
+  }
+
+  .subtitulo {
+    margin-top: 0.25rem;
+    color: $color-texto-secundario;
+  }
+}
+
+.seccion-cuentas,
+.seccion-formulario {
+  background: $color-superficie;
+  border: 1px solid $color-borde;
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.seccion-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.lista-cuentas {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.tarjeta-cuenta {
+  border: 1px solid $color-borde;
+  border-radius: 6px;
+  padding: 1rem;
+  background: $color-fondo;
+
+  .tarjeta-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .alias {
+    font-weight: 700;
+  }
+
+  .detalle-cuenta {
+    font-size: 0.9rem;
+    color: $color-texto-secundario;
+    margin-bottom: 0.75rem;
+  }
+
+  .metricas-cuenta {
+    display: grid;
+    gap: 0.5rem;
+
+    dt {
+      font-size: 0.8rem;
+      color: $color-texto-secundario;
+    }
+
+    dd {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+  }
+}
+
+.badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+
+  &.badge-activa {
+    background: $color-badge-activa-bg;
+    color: $color-exito-texto;
+  }
+
+  &.badge-bloqueada {
+    background: $color-badge-bloqueada-bg;
+    color: $color-error-texto;
+  }
+}
+
+.formulario-transferencia {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+
+  .campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+
+    label {
+      font-weight: 600;
+    }
+
+    input,
+    select {
+      padding: 0.6rem 0.75rem;
+      border: 1px solid $color-texto-secundario;
+      border-radius: 6px;
+      font-size: 1rem;
+      color: $color-texto;
+      background: $color-superficie;
+      @include foco-accesible;
+    }
+  }
+}
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.fecha-contable,
+.nota-obligatorios {
+  margin-bottom: 1rem;
+  color: $color-texto-secundario;
+}
+
+.ayuda {
+  color: $color-texto-secundario;
+  font-size: 0.875rem;
+}
+
+.error-campo {
+  color: $color-error-texto;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.alerta {
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  font-weight: 500;
+
+  &.alerta-error {
+    background: $color-error-bg;
+    color: $color-error-texto;
+    border: 1px solid $color-error-texto;
+  }
+}
+
+.btn {
+  border: none;
+  border-radius: 6px;
+  padding: 0.65rem 1.1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  @include foco-accesible;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.btn-primario {
+  background: $color-primario;
+  color: $color-texto-sobre-primario;
+
+  &:hover:not(:disabled) {
+    background: $color-primario-hover;
+  }
+}
+
+.btn-secundario {
+  background: $color-boton-secundario;
+  color: $color-texto;
+
+  &:hover:not(:disabled) {
+    background: $color-boton-secundario-hover;
+  }
+}
+
+.comprobante {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border-radius: 6px;
+  background: $color-exito-bg;
+  border: 1px solid $color-exito-borde;
+  color: $color-exito-texto;
+
+  h3 {
+    margin-bottom: 0.75rem;
+    @include foco-accesible;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.75rem;
+  }
+
+  dt {
+    font-size: 0.8rem;
+  }
+
+  dd {
+    font-weight: 700;
+  }
+}

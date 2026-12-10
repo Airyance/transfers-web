@@ -1,0 +1,192 @@
+<main class="transferencias-page" aria-labelledby="titulo-pantalla">
+  <header class="encabezado">
+    <h1 id="titulo-pantalla">Transferir entre mis cuentas</h1>
+    <p class="subtitulo">Consulta tus saldos disponibles y realiza transferencias inmediatas.</p>
+  </header>
+
+  <section class="seccion-cuentas" aria-labelledby="titulo-cuentas">
+    <div class="seccion-header">
+      <h2 id="titulo-cuentas">Mis cuentas</h2>
+      <button type="button" class="btn btn-secundario" (click)="cargarCuentas()" [disabled]="cargandoCuentas()">
+        Actualizar cuentas
+      </button>
+    </div>
+
+    @if (fechaContableVigente(); as fecha) {
+      <p class="fecha-contable">
+        Saldos y topes para la fecha contable del <strong>{{ fecha | date: 'longDate' }}</strong>.
+      </p>
+    }
+
+    <!-- Región viva permanente: el lector de pantalla anuncia los cambios de estado de la lista. -->
+    <div class="estado-cuentas" role="status">
+      @if (cargandoCuentas()) {
+        <p class="estado-info">
+          {{ cuentas().length === 0 ? 'Cargando cuentas disponibles...' : 'Actualizando cuentas...' }}
+        </p>
+      } @else if (!errorCarga() && cuentas().length === 0) {
+        <p class="estado-vacio">No tienes cuentas registradas para mostrar.</p>
+      }
+    </div>
+
+    @if (errorCarga()) {
+      <div class="alerta alerta-error" role="alert">{{ errorCarga() }}</div>
+    }
+
+    @if (cuentas().length > 0) {
+      <ul class="lista-cuentas" aria-label="Listado de cuentas">
+        @for (cuenta of cuentas(); track cuenta.id) {
+          <li class="tarjeta-cuenta">
+            <div class="tarjeta-top">
+              <span class="alias">{{ cuenta.alias }}</span>
+              <span
+                class="badge"
+                [class.badge-activa]="cuenta.estado === 'ACTIVA'"
+                [class.badge-bloqueada]="cuenta.estado === 'BLOQUEADA'"
+              >
+                {{ etiquetaEstado[cuenta.estado] }}
+              </span>
+            </div>
+
+            <p class="detalle-cuenta">
+              <span>{{ etiquetaTipo[cuenta.tipo] }}</span> ·
+              <span class="numero-enmascarado" aria-hidden="true">{{ cuenta.numeroEnmascarado }}</span>
+              <span class="visualmente-oculto">terminada en {{ cuenta.numeroEnmascarado.slice(-4) }}</span>
+            </p>
+
+            <dl class="metricas-cuenta">
+              <div>
+                <dt>Saldo disponible</dt>
+                <dd>{{ cuenta.saldoDisponible | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</dd>
+              </div>
+              <div>
+                <dt>Tope disponible</dt>
+                <dd>{{ cuenta.topeDisponible | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</dd>
+              </div>
+            </dl>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="seccion-formulario" aria-labelledby="titulo-formulario">
+    <h2 id="titulo-formulario">Nueva transferencia</h2>
+    <p class="nota-obligatorios">Todos los campos son obligatorios.</p>
+
+    <form [formGroup]="formulario" (ngSubmit)="enviarTransferencia()" novalidate class="formulario-transferencia">
+      <div class="campo">
+        <label for="cuentaOrigenId">Cuenta origen</label>
+        <select
+          id="cuentaOrigenId"
+          formControlName="cuentaOrigenId"
+          required
+          [attr.aria-invalid]="mensajeError('cuentaOrigenId') !== null"
+          [attr.aria-describedby]="descritoPor('cuentaOrigenId')"
+        >
+          <option value="">Selecciona una cuenta origen</option>
+          @for (cuenta of cuentasOrigen(); track cuenta.id) {
+            <option [value]="cuenta.id">{{ cuenta.alias }} ({{ etiquetaTipo[cuenta.tipo] }} {{ cuenta.numeroEnmascarado }})</option>
+          }
+        </select>
+        @if (mensajeError('cuentaOrigenId'); as mensaje) {
+          <span class="error-campo" id="error-cuentaOrigenId">{{ mensaje }}</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="cuentaDestinoId">Cuenta destino</label>
+        <select
+          id="cuentaDestinoId"
+          formControlName="cuentaDestinoId"
+          required
+          [attr.aria-invalid]="mensajeError('cuentaDestinoId') !== null"
+          [attr.aria-describedby]="descritoPor('cuentaDestinoId')"
+        >
+          <option value="">Selecciona una cuenta destino</option>
+          @for (cuenta of cuentasDestino(); track cuenta.id) {
+            <option [value]="cuenta.id">{{ cuenta.alias }} ({{ etiquetaTipo[cuenta.tipo] }} {{ cuenta.numeroEnmascarado }})</option>
+          }
+        </select>
+        @if (mensajeError('cuentaDestinoId'); as mensaje) {
+          <span class="error-campo" id="error-cuentaDestinoId">{{ mensaje }}</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="monto">Monto en pesos</label>
+        <input
+          id="monto"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          required
+          formControlName="monto"
+          [attr.aria-invalid]="mensajeError('monto') !== null"
+          [attr.aria-describedby]="descritoPor('monto', 'ayuda-monto')"
+        />
+        <span class="ayuda" id="ayuda-monto">Entre $1.000 y $5.000.000, sin decimales. Ejemplo: 250.000</span>
+        @if (mensajeError('monto'); as mensaje) {
+          <span class="error-campo" id="error-monto">{{ mensaje }}</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="descripcion">Descripción</label>
+        <input
+          id="descripcion"
+          type="text"
+          autocomplete="off"
+          required
+          formControlName="descripcion"
+          [attr.aria-invalid]="mensajeError('descripcion') !== null"
+          [attr.aria-describedby]="descritoPor('descripcion', 'ayuda-descripcion')"
+        />
+        <span class="ayuda" id="ayuda-descripcion">Hasta 40 caracteres: letras, números, espacios y . , -</span>
+        @if (mensajeError('descripcion'); as mensaje) {
+          <span class="error-campo" id="error-descripcion">{{ mensaje }}</span>
+        }
+      </div>
+
+      @if (errorTransferencia()) {
+        <div class="alerta alerta-error" role="alert">{{ errorTransferencia() }}</div>
+      }
+
+      <button type="submit" class="btn btn-primario" [disabled]="enviandoTransferencia()">
+        @if (enviandoTransferencia()) {
+          Procesando transferencia...
+        } @else {
+          Transferir
+        }
+      </button>
+    </form>
+
+    @if (comprobante(); as comp) {
+      <section class="comprobante" aria-labelledby="titulo-comprobante">
+        <h3 id="titulo-comprobante" tabindex="-1">Transferencia aplicada</h3>
+        <dl>
+          <div>
+            <dt>Identificador</dt>
+            <dd>{{ comp.id }}</dd>
+          </div>
+          <div>
+            <dt>Estado</dt>
+            <dd>{{ etiquetaEstadoTransferencia[comp.estado] }}</dd>
+          </div>
+          <div>
+            <dt>Fecha contable</dt>
+            <dd>{{ comp.fechaContable | date: 'longDate' }}</dd>
+          </div>
+          <div>
+            <dt>Monto transferido</dt>
+            <dd>{{ comp.monto | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</dd>
+          </div>
+          <div>
+            <dt>Saldo disponible origen</dt>
+            <dd>{{ comp.saldoDisponibleOrigen | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</dd>
+          </div>
+        </dl>
+      </section>
+    }
+  </section>
+</main>
