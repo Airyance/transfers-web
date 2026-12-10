@@ -1,59 +1,61 @@
-# TransfersWeb
+# Transferir entre mis cuentas — cliente web (Banco Cordillera)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.1.
+Pantalla Angular 22 (componentes standalone, formularios reactivos, signals, TypeScript `strict` y `strictTemplates`) que consume el microservicio de transferencias:
+- `GET /api/v1/clientes/{clienteId}/cuentas`
+- `POST /api/v1/transferencias`
 
-## Development server
+## Requisitos
+- Node.js `^22.22.3`, `^24.15.0` o `>=26` (lo que exige Angular 22) y npm 11.
+- El microservicio corriendo en `http://localhost:8080`. Desde la carpeta del servidor: `./gradlew :infrastructure:bootRun`.
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Instalar y ejecutar
 
 ```bash
-ng generate component component-name
+npm ci
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Abre `http://localhost:4200`.
+- `proxy.conf.json` redirige `/api` a `http://localhost:8080`, así que no hace falta CORS.
+- El interceptor `auth-header.interceptor.ts` simula la pasarela agregando `X-Cliente-Id: CLI-0007`, como pide el enunciado.
+
+## Probar (un solo comando)
 
 ```bash
-ng generate --help
+npm run test:ci
 ```
 
-## Building
+| Archivo | Qué verifica |
+|---|---|
+| `validators/transferencia.reglas.spec.ts` | Reglas del formulario con **los mismos casos que `TransferenciaRequestTest` del servidor**: monto entero de 1.000 a 5.000.000; descripción de 1 a 40 caracteres (letras Unicode, números, espacio y `. , -`), medida después de recortar como `String.trim()` de Java |
+| `transferencias-page.component.spec.ts` | Pruebas de componente **con interacción del usuario** (seleccionar, escribir, hacer clic): estados de carga, vacío y error; lista de cuentas con montos en pesos y fecha contable correcta en cualquier zona horaria; accesibilidad (`aria-invalid`, `aria-describedby`, foco al primer error y al comprobante); monto escrito con separador de miles; refresco al volver a la pestaña; mensajes de resultado incierto (sin red o 5xx); validaciones; comprobante; un mensaje por cada código de error del contrato; envío doble bloqueado; reutilización de la `Idempotency-Key` al reintentar |
+| `core/tiempo/corte-contable.spec.ts` | Cálculo del próximo corte de las 20:00 en Colombia, cuando la pantalla recarga saldos y topes |
+| `transferencias-page.a11y.spec.ts` | **Revisión automática de accesibilidad con axe-core** (reglas WCAG 2.x A/AA) en cada estado de la pantalla, más un control negativo que demuestra que la revisión sí detecta fallas |
+| `paleta-contraste.spec.ts` | Contraste de cada par texto/fondo y de bordes y foco (WCAG 1.4.3 y 1.4.11). Existe porque jsdom no dibuja y axe no puede medir contraste ahí |
 
-To build the project run:
+Modo interactivo durante el desarrollo: `npm test`.
+
+## Compilar
 
 ```bash
-ng build
+npm run build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+El resultado queda en `dist/transfers-web`.
 
-## Running unit tests
+## Estructura
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
+```text
+src/app/
+├── core/
+│   ├── interceptors/auth-header.interceptor.ts   # simula la pasarela (X-Cliente-Id solo hacia /api/)
+│   ├── models/transferencia.models.ts            # tipos del contrato, etiquetas y mensajes por código de error
+│   ├── sesion/cliente-autenticado.ts             # cliente simulado CLI-0007 (único lugar)
+│   └── tiempo/                                   # reloj inyectable y corte contable de las 20:00
+└── features/transferencias/
+    ├── services/transferencias.service.ts        # llamadas HTTP (Idempotency-Key en el POST)
+    ├── validators/transferencia.reglas.ts        # reglas puras, espejo del servidor
+    ├── validators/transferencia.validators.ts    # adaptadores a formularios reactivos
+    ├── testing/pagina-transferencias.ts          # datos y Page Object de las pruebas
+    └── transferencias-page.component.*           # pantalla
 ```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
