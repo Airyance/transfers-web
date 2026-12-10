@@ -1,11 +1,9 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
+import { TransferenciasPageComponent } from './features/transferencias/transferencias-page.component';
 
 @Component({
-  imports: [],
   selector: 'app-root',
-  styleUrl: './app.scss',
-  templateUrl: './app.html',
+  imports: [TransferenciasPageComponent],
+  template: '<app-transferencias-page />'
 })
-export class App {
-  protected readonly title = signal('transfers-web');
-}
+export class App {}
